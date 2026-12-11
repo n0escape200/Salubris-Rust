@@ -1,134 +1,228 @@
 import { Theme } from "../Theme.slint";
-import { PageTitle, PixelButton, StatTile, MacroMeter } from "../Components/Design.slint";
+import { PageTitle, PixelButton, MacroMeter } from "../Components/Design.slint";
+import { Modal } from "../Components/Modal.slint";
+import { ScrollView, SpinBox } from "std-widgets.slint";
 
 export component Scale inherits Rectangle {
+    preferred-width: 360px;
+    preferred-height: 640px;
     in-out property <int> grams: 100;
-    in property <string> product-name: "Banana";
-    in property <int> calories-per-100g: 89;
-    in property <float> protein-per-100g: 1.1;
-    in property <float> carbs-per-100g: 23;
-    in property <float> fat-per-100g: 0.3;
+    in-out property <bool> editor-open: false;
+    in-out property <string> product-name: "Banana";
+    in-out property <int> calories-per-100g: 89;
+    in-out property <float> protein-per-100g: 1.1;
+    in-out property <float> carbs-per-100g: 23;
+    in-out property <float> fat-per-100g: 0.3;
     callback open-products();
     callback add-to-today(int);
-    background: Theme.background;
+    background: transparent;
 
-    VerticalLayout {
-        padding: 12px;
-        spacing: 10px;
+    ScrollView {
+        width: 100%;
+        height: 100%;
+        vertical-scrollbar-policy: as-needed;
+        horizontal-scrollbar-policy: always-off;
+        content-width: self.visible-width;
+        content-height: page-content.preferred-height;
 
-        PageTitle {
-            eyebrow: "FOOD SCALE";
-            title: "Weigh it";
-        }
+        page-content := VerticalLayout {
+            width: parent.width;
+            padding: 9px;
+            spacing: 7px;
 
-        Rectangle {
-            height: 190px;
-            background: Theme.blue;
-            border-color: Theme.blue-dark;
-            border-width: 1px;
-            border-radius: 6px;
+            PageTitle {
+                eyebrow: "FOOD SCALE";
+                title: "Weigh and add";
+            }
 
-            VerticalLayout {
-                alignment: center;
-                padding: 14px;
-                spacing: 10px;
+            Rectangle {
+                height: 70px;
+                background: Theme.surface;
+                border-color: Theme.line;
+                border-width: 1px;
+                border-radius: 2px;
 
-                Text {
-                    text: "CURRENT PRODUCT";
-                    color: #d0e5f7;
-                    font-family: Theme.pixel-font;
-                    font-size: 9px;
-                    font-weight: 700;
-                }
+                VerticalLayout {
+                    padding: 8px;
+                    spacing: 4px;
 
-                Text {
-                    text: root.product-name;
-                    color: Theme.surface-raised;
-                    font-family: Theme.pixel-font;
-                    font-size: 19px;
-                    font-weight: 700;
-                }
-
-                HorizontalLayout {
-                    alignment: center;
-                    spacing: 16px;
-
-                    PixelButton {
-                        width: 48px;
-                        label: "-";
-                        clicked => {
-                            if (root.grams > 10) {
-                                root.grams -= 10;
-                            }
-                        }
+                    Text {
+                        text: "READY TO WEIGH";
+                        color: Theme.blue-dark;
+                        font-family: Theme.pixel-font;
+                        font-size: 8px;
+                        font-weight: 700;
                     }
 
                     Text {
-                        text: "\{root.grams} g";
-                        color: Theme.surface-raised;
+                        text: "Choose a food, enter its weight, and review its nutrition.";
+                        color: Theme.ink;
                         font-family: Theme.pixel-font;
-                        font-size: 30px;
-                        font-weight: 700;
-                        vertical-alignment: center;
-                    }
-
-                    PixelButton {
-                        width: 48px;
-                        label: "+";
-                        clicked => {
-                            root.grams += 10;
-                        }
+                        font-size: 9px;
+                        wrap: word-wrap;
                     }
                 }
+            }
 
-                Text {
-                    text: "TAP +/- TO ADJUST PORTION";
-                    color: #d0e5f7;
-                    font-family: Theme.pixel-font;
-                    font-size: 8px;
+            PixelButton {
+                height: 30px;
+                label: "OPEN FOOD ENTRY";
+                primary: true;
+                clicked => {
+                    root.editor-open = true;
                 }
             }
         }
+    }
 
-        HorizontalLayout {
-            height: 74px;
-            spacing: 8px;
+    Modal {
+        open <=> root.editor-open;
+        title: "Add food to today's log";
+        primary-label: "ADD TO TODAY";
+        secondary-label: "CANCEL";
+        panel-height: 420px;
+        primary-clicked => {
+            root.add-to-today(root.grams);
+        }
+        secondary-clicked => {
+            root.editor-open = false;
+        }
 
-            StatTile {
-                horizontal-stretch: 1;
-                label: "ENERGY";
-                value: "\{root.calories-per-100g * root.grams / 100.0}";
-                unit: "kcal";
-                accent: Theme.blue-dark;
+        Text {
+            text: "SELECT A PRODUCT";
+            color: Theme.blue-dark;
+            font-family: Theme.pixel-font;
+            font-size: 8px;
+            font-weight: 700;
+        }
+
+        PixelButton {
+            height: 26px;
+            label: "Banana - 89 kcal / 100 g";
+            primary: root.product-name == "Banana";
+            clicked => {
+                root.product-name = "Banana";
+                root.calories-per-100g = 89;
+                root.protein-per-100g = 1.1;
+                root.carbs-per-100g = 23;
+                root.fat-per-100g = 0.3;
             }
+        }
 
-            StatTile {
-                horizontal-stretch: 1;
-                label: "PROTEIN";
-                value: "\{root.protein-per-100g * root.grams / 100}";
-                unit: "g";
-                accent: Theme.green;
+        PixelButton {
+            height: 26px;
+            label: "Rolled oats - 389 kcal / 100 g";
+            primary: root.product-name == "Rolled oats";
+            clicked => {
+                root.product-name = "Rolled oats";
+                root.calories-per-100g = 389;
+                root.protein-per-100g = 17;
+                root.carbs-per-100g = 66;
+                root.fat-per-100g = 7;
             }
+        }
 
-            StatTile {
-                horizontal-stretch: 1;
-                label: "CARBS";
-                value: "\{root.carbs-per-100g * root.grams / 100}";
-                unit: "g";
-                accent: Theme.orange;
+        PixelButton {
+            height: 26px;
+            label: "Greek yogurt - 59 kcal / 100 g";
+            primary: root.product-name == "Greek yogurt";
+            clicked => {
+                root.product-name = "Greek yogurt";
+                root.calories-per-100g = 59;
+                root.protein-per-100g = 10;
+                root.carbs-per-100g = 4;
+                root.fat-per-100g = 0.4;
+            }
+        }
+
+        PixelButton {
+            height: 26px;
+            label: "Blueberries - 57 kcal / 100 g";
+            primary: root.product-name == "Blueberries";
+            clicked => {
+                root.product-name = "Blueberries";
+                root.calories-per-100g = 57;
+                root.protein-per-100g = 0.7;
+                root.carbs-per-100g = 14;
+                root.fat-per-100g = 0.3;
+            }
+        }
+
+        PixelButton {
+            height: 24px;
+            label: "BROWSE FULL LIBRARY";
+            clicked => {
+                root.open-products();
             }
         }
 
         Rectangle {
-            height: 96px;
-            background: Theme.surface;
+            height: 1px;
+            background: Theme.line;
+        }
+
+        HorizontalLayout {
+            height: 32px;
+            spacing: 6px;
+
+            Text {
+                text: "WEIGHT";
+                color: Theme.ink;
+                font-family: Theme.pixel-font;
+                font-size: 9px;
+                font-weight: 700;
+                vertical-alignment: center;
+            }
+
+            Rectangle {
+                horizontal-stretch: 1;
+                background: transparent;
+            }
+
+            SpinBox {
+                width: 92px;
+                height: 27px;
+                minimum: 1;
+                maximum: 5000;
+                step-size: 10;
+                value <=> root.grams;
+                horizontal-alignment: right;
+            }
+
+            Text {
+                text: "g";
+                color: Theme.ink;
+                font-family: Theme.pixel-font;
+                font-size: 10px;
+                vertical-alignment: center;
+            }
+        }
+
+        Rectangle {
+            background: Theme.surface-raised;
             border-color: Theme.line;
             border-width: 1px;
-            border-radius: 5px;
+            border-radius: 2px;
 
             VerticalLayout {
-                padding: 10px;
-                spacing: 7px;
+                padding: 6px;
+                spacing: 4px;
+
+                Text {
+                    text: "NUTRITION PREVIEW";
+                    color: Theme.blue-dark;
+                    font-family: Theme.pixel-font;
+                    font-size: 8px;
+                    font-weight: 700;
+                }
+
+                Text {
+                    text: "\{root.calories-per-100g * root.grams / 100.0} kcal";
+                    color: Theme.ink;
+                    font-family: Theme.pixel-font;
+                    font-size: 10px;
+                    font-weight: 700;
+                }
 
                 MacroMeter {
                     label: "PROTEIN";
@@ -150,22 +244,6 @@ export component Scale inherits Rectangle {
                     progress: root.fat-per-100g * root.grams / 6500;
                     accent: Theme.red;
                 }
-            }
-        }
-
-        PixelButton {
-            height: 48px;
-            label: "ADD \{root.grams} G TO TODAY";
-            primary: true;
-            clicked => {
-                root.add-to-today(root.grams);
-            }
-        }
-
-        PixelButton {
-            label: "CHOOSE A DIFFERENT PRODUCT";
-            clicked => {
-                root.open-products();
             }
         }
     }

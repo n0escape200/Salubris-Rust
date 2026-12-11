@@ -1,130 +1,308 @@
 import { Theme } from "../Theme.slint";
-import { PageTitle, ProductCard } from "../Components/Design.slint";
-import { LineEdit } from "std-widgets.slint";
+import { PageTitle, ProductCard, PixelButton } from "../Components/Design.slint";
+import { Modal } from "../Components/Modal.slint";
+import { LineEdit, ScrollView, SpinBox } from "std-widgets.slint";
+
+struct FoodProduct {
+    name: string,
+    category: string,
+    calories: int,
+    protein: float,
+    carbs: float,
+    fat: float,
+}
 
 export component Product inherits Rectangle {
+    preferred-width: 360px;
+    preferred-height: 640px;
     callback open-scale(string, int, float, float, float);
-    background: Theme.background;
+    in-out property <bool> add-product-modal-open: false;
+    in-out property <bool> submit-attempted: false;
+    in-out property <string> draft-name: "";
+    in-out property <string> draft-category: "Other";
+    in-out property <int> draft-calories: 0;
+    in-out property <string> draft-protein: "0";
+    in-out property <string> draft-carbs: "0";
+    in-out property <string> draft-fat: "0";
+    in-out property <[{ name: string, category: string, calories: int, protein: float, carbs: float, fat: float }]> products: [
+        { name: "Banana", category: "Fruit", calories: 89, protein: 1.1, carbs: 23, fat: 0.3 },
+        { name: "Rolled oats", category: "Grains", calories: 389, protein: 17, carbs: 66, fat: 7 },
+        { name: "Greek yogurt", category: "Dairy", calories: 59, protein: 10, carbs: 4, fat: 0.4 },
+        { name: "Blueberries", category: "Fruit", calories: 57, protein: 0.7, carbs: 14, fat: 0.3 }
+    ];
+    background: transparent;
 
-    VerticalLayout {
-        padding: 16px;
-        spacing: 12px;
+    ScrollView {
+        width: 100%;
+        height: 100%;
+        vertical-scrollbar-policy: as-needed;
+        horizontal-scrollbar-policy: always-off;
+        content-width: self.visible-width;
+        content-height: page-content.preferred-height;
 
-        PageTitle {
-            eyebrow: "YOUR FOOD LIBRARY";
-            title: "Products";
+        page-content := VerticalLayout {
+            width: parent.width;
+            padding: 9px;
+            spacing: 7px;
+
+            PageTitle {
+                eyebrow: "YOUR FOOD LIBRARY";
+                title: "Products";
+            }
+
+            Rectangle {
+                height: 34px;
+                background: Theme.surface-raised;
+                border-color: Theme.line;
+                border-width: 1px;
+                border-radius: 2px;
+
+                LineEdit {
+                    x: 5px;
+                    y: 3px;
+                    width: parent.width - 10px;
+                    height: parent.height - 6px;
+                    placeholder-text: "Search foods...";
+                    font-family: Theme.pixel-font;
+                    font-size: 10px;
+                }
+            }
+
+            HorizontalLayout {
+                height: 24px;
+                spacing: 6px;
+
+                Text {
+                    text: "RECENT";
+                    color: Theme.blue-dark;
+                    font-family: Theme.pixel-font;
+                    font-size: 8px;
+                    font-weight: 700;
+                    vertical-alignment: center;
+                }
+
+                Rectangle {
+                    horizontal-stretch: 1;
+                    background: transparent;
+                }
+
+                Text {
+                    text: "PER 100 G";
+                    color: Theme.muted;
+                    font-family: Theme.pixel-font;
+                    font-size: 8px;
+                    vertical-alignment: center;
+                }
+
+                PixelButton {
+                    width: 100px;
+                    height: 24px;
+                    label: "+ ADD PRODUCT";
+                    primary: true;
+                    clicked => {
+                        root.draft-name = "";
+                        root.draft-category = "Other";
+                        root.draft-calories = 0;
+                        root.draft-protein = "0";
+                        root.draft-carbs = "0";
+                        root.draft-fat = "0";
+                        root.submit-attempted = false;
+                        root.add-product-modal-open = true;
+                    }
+                }
+            }
+
+            for food in root.products : ProductCard {
+                name: food.name;
+                detail: "\{food.category}  /  \{food.protein.to-fixed(1)} P  /  \{food.carbs.to-fixed(1)} C  /  \{food.fat.to-fixed(1)} F";
+                calories: "\{food.calories} kcal";
+                calories-per-100g: food.calories;
+                protein-per-100g: food.protein;
+                carbs-per-100g: food.carbs;
+                fat-per-100g: food.fat;
+                add(name, calories, protein, carbs, fat) => {
+                    root.open-scale(name, calories, protein, carbs, fat);
+                }
+            }
+        }
+    }
+
+    Modal {
+        open <=> root.add-product-modal-open;
+        title: "Add a product";
+        primary-label: "SAVE PRODUCT";
+        secondary-label: "CANCEL";
+        panel-height: 330px;
+        primary-clicked => {
+            root.submit-attempted = true;
+            if root.draft-name != ""
+                && root.draft-protein.is-float()
+                && root.draft-carbs.is-float()
+                && root.draft-fat.is-float()
+                && root.draft-protein.to-float() >= 0
+                && root.draft-carbs.to-float() >= 0
+                && root.draft-fat.to-float() >= 0
+            {
+                root.products.push({
+                    name: root.draft-name,
+                    category: root.draft-category == "" ? "Other" : root.draft-category,
+                    calories: root.draft-calories,
+                    protein: root.draft-protein.to-float(),
+                    carbs: root.draft-carbs.to-float(),
+                    fat: root.draft-fat.to-float()
+                });
+                root.add-product-modal-open = false;
+                root.submit-attempted = false;
+            }
+        }
+        secondary-clicked => {
+            root.add-product-modal-open = false;
         }
 
-        Rectangle {
-            height: 42px;
-            background: Theme.surface-raised;
-            border-color: Theme.line;
-            border-width: 1px;
-            border-radius: 5px;
+        Text {
+            text: "PRODUCT NAME";
+            color: Theme.blue-dark;
+            font-family: Theme.pixel-font;
+            font-size: 8px;
+            font-weight: 700;
+        }
 
-            LineEdit {
-                x: 6px;
-                y: 3px;
-                width: parent.width - 12px;
-                height: parent.height - 6px;
-                placeholder-text: "Search foods...";
-                font-family: Theme.pixel-font;
-                font-size: 11px;
+        LineEdit {
+            height: 28px;
+            text <=> root.draft-name;
+            placeholder-text: "e.g. Apple";
+            font-family: Theme.pixel-font;
+            font-size: 10px;
+        }
+
+        Text {
+            text: "CATEGORY";
+            color: Theme.blue-dark;
+            font-family: Theme.pixel-font;
+            font-size: 8px;
+            font-weight: 700;
+        }
+
+        LineEdit {
+            height: 28px;
+            text <=> root.draft-category;
+            placeholder-text: "e.g. Fruit";
+            font-family: Theme.pixel-font;
+            font-size: 10px;
+        }
+
+        Text {
+            text: "NUTRITION PER 100 G";
+            color: Theme.blue-dark;
+            font-family: Theme.pixel-font;
+            font-size: 8px;
+            font-weight: 700;
+        }
+
+        HorizontalLayout {
+            height: 44px;
+            spacing: 6px;
+
+            VerticalLayout {
+                horizontal-stretch: 1;
+                spacing: 2px;
+
+                Text {
+                    text: "CALORIES";
+                    color: Theme.ink;
+                    font-family: Theme.pixel-font;
+                    font-size: 7px;
+                    font-weight: 700;
+                }
+
+                SpinBox {
+                    vertical-stretch: 1;
+                    minimum: 0;
+                    maximum: 9999;
+                    value <=> root.draft-calories;
+                }
+            }
+
+            VerticalLayout {
+                horizontal-stretch: 1;
+                spacing: 2px;
+
+                Text {
+                    text: "PROTEIN (G)";
+                    color: Theme.ink;
+                    font-family: Theme.pixel-font;
+                    font-size: 7px;
+                    font-weight: 700;
+                }
+
+                LineEdit {
+                    vertical-stretch: 1;
+                    text <=> root.draft-protein;
+                    font-family: Theme.pixel-font;
+                    font-size: 9px;
+                }
             }
         }
 
         HorizontalLayout {
-            height: 24px;
+            height: 44px;
             spacing: 6px;
 
-            Text {
-                text: "RECENT";
-                color: Theme.blue-dark;
-                font-family: Theme.pixel-font;
-                font-size: 9px;
-                font-weight: 700;
-                vertical-alignment: center;
-            }
-
-            Rectangle {
+            VerticalLayout {
                 horizontal-stretch: 1;
-                background: transparent;
+                spacing: 2px;
+
+                Text {
+                    text: "CARBS (G)";
+                    color: Theme.ink;
+                    font-family: Theme.pixel-font;
+                    font-size: 7px;
+                    font-weight: 700;
+                }
+
+                LineEdit {
+                    vertical-stretch: 1;
+                    text <=> root.draft-carbs;
+                    font-family: Theme.pixel-font;
+                    font-size: 9px;
+                }
             }
 
-            Text {
-                text: "PER 100 G";
-                color: Theme.muted;
-                font-family: Theme.pixel-font;
-                font-size: 8px;
-                vertical-alignment: center;
-            }
-        }
+            VerticalLayout {
+                horizontal-stretch: 1;
+                spacing: 2px;
 
-        ProductCard {
-            name: "Banana";
-            detail: "Fruit  /  1.1 P  /  23 C  /  0.3 F";
-            calories: "89 kcal";
-            calories-per-100g: 89;
-            protein-per-100g: 1.1;
-            carbs-per-100g: 23;
-            fat-per-100g: 0.3;
-            add(name, calories, protein, carbs, fat) => {
-                root.open-scale(name, calories, protein, carbs, fat);
-            }
-        }
+                Text {
+                    text: "FAT (G)";
+                    color: Theme.ink;
+                    font-family: Theme.pixel-font;
+                    font-size: 7px;
+                    font-weight: 700;
+                }
 
-        ProductCard {
-            name: "Rolled oats";
-            detail: "Grains  /  17 P  /  66 C  /  7 F";
-            calories: "389 kcal";
-            calories-per-100g: 389;
-            protein-per-100g: 17;
-            carbs-per-100g: 66;
-            fat-per-100g: 7;
-            add(name, calories, protein, carbs, fat) => {
-                root.open-scale(name, calories, protein, carbs, fat);
-            }
-        }
-
-        ProductCard {
-            name: "Greek yogurt";
-            detail: "Dairy  /  10 P  /  4 C  /  0.4 F";
-            calories: "59 kcal";
-            calories-per-100g: 59;
-            protein-per-100g: 10;
-            carbs-per-100g: 4;
-            fat-per-100g: 0.4;
-            add(name, calories, protein, carbs, fat) => {
-                root.open-scale(name, calories, protein, carbs, fat);
+                LineEdit {
+                    vertical-stretch: 1;
+                    text <=> root.draft-fat;
+                    font-family: Theme.pixel-font;
+                    font-size: 9px;
+                }
             }
         }
 
-        ProductCard {
-            name: "Blueberries";
-            detail: "Fruit  /  0.7 P  /  14 C  /  0.3 F";
-            calories: "57 kcal";
-            calories-per-100g: 57;
-            protein-per-100g: 0.7;
-            carbs-per-100g: 14;
-            fat-per-100g: 0.3;
-            add(name, calories, protein, carbs, fat) => {
-                root.open-scale(name, calories, protein, carbs, fat);
-            }
-        }
-
-        Rectangle {
-            vertical-stretch: 1;
-            background: transparent;
-
-            Text {
-                text: "TIP: ADD A FOOD, THEN WEIGH YOUR PORTION.";
-                color: Theme.muted;
-                font-family: Theme.pixel-font;
-                font-size: 8px;
-                horizontal-alignment: center;
-                vertical-alignment: center;
-                wrap: word-wrap;
-            }
+        Text {
+            visible: root.submit-attempted
+                && (root.draft-name == ""
+                    || !root.draft-protein.is-float()
+                    || !root.draft-carbs.is-float()
+                    || !root.draft-fat.is-float()
+                    || root.draft-protein.to-float() < 0
+                    || root.draft-carbs.to-float() < 0
+                    || root.draft-fat.to-float() < 0);
+            text: "Enter a name and non-negative macro values.";
+            color: Theme.red;
+            font-family: Theme.pixel-font;
+            font-size: 8px;
+            wrap: word-wrap;
         }
     }
 }

@@ -3,13 +3,13 @@ import { Theme } from "../Theme.slint";
 export component PageTitle inherits VerticalLayout {
     in property <string> eyebrow;
     in property <string> title;
-    spacing: 3px;
+    spacing: 1px;
 
     Text {
         text: root.eyebrow;
         color: Theme.blue-dark;
         font-family: Theme.pixel-font;
-        font-size: 10px;
+        font-size: 8px;
         font-weight: 700;
     }
 
@@ -17,7 +17,7 @@ export component PageTitle inherits VerticalLayout {
         text: root.title;
         color: Theme.ink;
         font-family: Theme.pixel-font;
-        font-size: 22px;
+        font-size: 18px;
         font-weight: 700;
     }
 }
@@ -27,17 +27,28 @@ export component PixelButton inherits Rectangle {
     in property <bool> primary: false;
     callback clicked();
 
-    height: 42px;
-    background: root.primary ? Theme.blue : Theme.surface-raised;
+    height: 28px;
+    background: root.primary ? Theme.blue : Theme.surface;
     border-color: root.primary ? Theme.blue-dark : Theme.line;
     border-width: 1px;
-    border-radius: 5px;
+    border-radius: 2px;
+
+    Rectangle {
+        x: 1px;
+        y: 1px;
+        width: parent.width - 2px;
+        height: parent.height - 2px;
+        background: transparent;
+        border-color: root.primary ? #6f9bc8 : #ffffff;
+        border-width: 1px;
+        border-radius: 1px;
+    }
 
     Text {
         text: root.label;
         color: root.primary ? Theme.surface-raised : Theme.ink;
         font-family: Theme.pixel-font;
-        font-size: 11px;
+        font-size: 9px;
         font-weight: 700;
         horizontal-alignment: center;
         vertical-alignment: center;
@@ -56,20 +67,20 @@ export component StatTile inherits Rectangle {
     in property <string> unit;
     in property <color> accent: Theme.blue;
 
-    background: Theme.surface-raised;
+    background: Theme.surface;
     border-color: Theme.line;
     border-width: 1px;
-    border-radius: 5px;
+    border-radius: 2px;
 
     VerticalLayout {
-        padding: 10px;
-        spacing: 5px;
+        padding: 6px;
+        spacing: 3px;
 
         Text {
             text: root.label;
             color: Theme.muted;
             font-family: Theme.pixel-font;
-            font-size: 9px;
+            font-size: 8px;
             font-weight: 700;
         }
 
@@ -81,7 +92,7 @@ export component StatTile inherits Rectangle {
                 text: root.value;
                 color: root.accent;
                 font-family: Theme.pixel-font;
-                font-size: 20px;
+                font-size: 15px;
                 font-weight: 700;
             }
 
@@ -89,7 +100,7 @@ export component StatTile inherits Rectangle {
                 text: root.unit;
                 color: Theme.muted;
                 font-family: Theme.pixel-font;
-                font-size: 10px;
+                font-size: 9px;
                 vertical-alignment: bottom;
             }
         }
@@ -101,14 +112,14 @@ export component MacroMeter inherits VerticalLayout {
     in property <string> amount;
     in property <float> progress: 0.5;
     in property <color> accent: Theme.green;
-    spacing: 4px;
+    spacing: 3px;
 
     HorizontalLayout {
         Text {
             text: root.label;
             color: Theme.ink;
             font-family: Theme.pixel-font;
-            font-size: 9px;
+            font-size: 8px;
             font-weight: 700;
         }
 
@@ -121,16 +132,16 @@ export component MacroMeter inherits VerticalLayout {
             text: root.amount;
             color: Theme.muted;
             font-family: Theme.pixel-font;
-            font-size: 9px;
+            font-size: 8px;
         }
     }
 
     Rectangle {
-        height: 9px;
-        background: #dce4e8;
+        height: 6px;
+        background: #d5dce1;
         border-color: Theme.line;
         border-width: 1px;
-        border-radius: 4px;
+        border-radius: 1px;
 
         Rectangle {
             x: 0;
@@ -138,7 +149,7 @@ export component MacroMeter inherits VerticalLayout {
             width: parent.width * min(root.progress, 1.0);
             height: parent.height;
             background: root.accent;
-            border-radius: 4px;
+            border-radius: 1px;
         }
     }
 }
@@ -153,25 +164,25 @@ export component ProductCard inherits Rectangle {
     in property <float> fat-per-100g;
     callback add(string, int, float, float, float);
 
-    height: 76px;
+    height: 58px;
     background: Theme.surface-raised;
     border-color: Theme.line;
     border-width: 1px;
-    border-radius: 5px;
+    border-radius: 2px;
 
     HorizontalLayout {
-        padding: 9px;
-        spacing: 8px;
+        padding: 5px;
+        spacing: 6px;
 
         VerticalLayout {
             alignment: center;
-            spacing: 4px;
+            spacing: 3px;
 
             Text {
                 text: root.name;
                 color: Theme.ink;
                 font-family: Theme.pixel-font;
-                font-size: 12px;
+                font-size: 10px;
                 font-weight: 700;
             }
 
@@ -189,9 +200,9 @@ export component ProductCard inherits Rectangle {
         }
 
         VerticalLayout {
-            width: 67px;
+            width: 64px;
             alignment: center;
-            spacing: 4px;
+            spacing: 3px;
 
             Text {
                 text: root.calories;
@@ -203,7 +214,7 @@ export component ProductCard inherits Rectangle {
             }
 
             PixelButton {
-                height: 27px;
+                height: 23px;
                 label: "ADD";
                 primary: true;
                 clicked => {
@@ -221,37 +232,103 @@ export component ProductCard inherits Rectangle {
 }
 
 export component NavItem inherits Rectangle {
-    in property <string> icon;
-    in property <string> label;
+    in property <int> icon;
     in property <bool> selected: false;
     in property <int> page-index;
     callback navigate(int);
 
-    background: root.selected ? #dce9f4 : transparent;
+    background: root.selected ? #d8e7f5 : Theme.surface;
     border-color: root.selected ? Theme.blue : transparent;
     border-width: 1px;
-    border-radius: 4px;
+    border-radius: 2px;
 
-    VerticalLayout {
-        alignment: center;
-        spacing: 2px;
+    Rectangle {
+        width: 16px;
+        height: 16px;
+        x: (parent.width - self.width) / 2;
+        y: (parent.height - self.height) / 2;
+        background: transparent;
 
-        Text {
-            text: root.icon;
-            color: root.selected ? Theme.blue-dark : Theme.muted;
-            font-family: Theme.pixel-font;
-            font-size: 12px;
-            font-weight: 700;
-            horizontal-alignment: center;
+        if root.icon == 0 : Path {
+            width: 14px;
+            height: 14px;
+            x: 1px;
+            y: 1px;
+            commands: "M 1 7 L 7 1 L 13 7 L 11 7 L 11 13 L 8 13 L 8 9 L 6 9 L 6 13 L 3 13 L 3 7 Z";
+            fill: root.selected ? Theme.blue-dark : Theme.ink;
+            anti-alias: false;
         }
 
-        Text {
-            text: root.label;
-            color: root.selected ? Theme.blue-dark : Theme.muted;
-            font-family: Theme.pixel-font;
-            font-size: 8px;
-            font-weight: 700;
-            horizontal-alignment: center;
+        if root.icon == 1 : Rectangle {
+            width: 16px;
+            height: 14px;
+            background: transparent;
+
+            Rectangle {
+                x: 2px;
+                y: 2px;
+                width: 12px;
+                height: 2px;
+                background: root.selected ? Theme.blue-dark : Theme.ink;
+            }
+
+            Rectangle {
+                x: 7px;
+                y: 2px;
+                width: 2px;
+                height: 9px;
+                background: root.selected ? Theme.blue-dark : Theme.ink;
+            }
+
+            Rectangle {
+                x: 3px;
+                y: 11px;
+                width: 10px;
+                height: 2px;
+                background: root.selected ? Theme.blue-dark : Theme.ink;
+            }
+
+            Rectangle {
+                x: 3px;
+                y: 7px;
+                width: 4px;
+                height: 1px;
+                background: root.selected ? Theme.blue-dark : Theme.ink;
+            }
+
+            Rectangle {
+                x: 9px;
+                y: 7px;
+                width: 4px;
+                height: 1px;
+                background: root.selected ? Theme.blue-dark : Theme.ink;
+            }
+        }
+
+        if root.icon == 2 : Rectangle {
+            x: 1px;
+            y: 1px;
+            width: 14px;
+            height: 14px;
+            background: root.selected ? #d8e7f5 : Theme.surface;
+            border-color: root.selected ? Theme.blue-dark : Theme.ink;
+            border-width: 1px;
+
+            Rectangle {
+                x: 1px;
+                y: 4px;
+                width: parent.width - 2px;
+                height: 1px;
+                background: root.selected ? Theme.blue-dark : Theme.ink;
+            }
+
+            Rectangle {
+                x: 1px;
+                y: 8px;
+                width: parent.width - 2px;
+                height: 1px;
+                background: root.selected ? Theme.blue-dark : Theme.ink;
+            }
         }
     }
 

@@ -1,0 +1,12 @@
+export component XpWallpaper inherits Rectangle {
+    background: transparent;
+
+    Image {
+        width: 100%;
+        height: 100%;
+        source: @image-url("../assets/wallpaper.png");
+        image-fit: cover;
+        image-rendering: pixelated;
+        accessible-role: none;
+    }
+}

@@ -54,19 +54,16 @@ export component Router inherits Rectangle {
                 consumed-carbs: root.consumed-carbs;
                 consumed-fat: root.consumed-fat;
                 logged-items: root.logged-items;
-                open-scale => {
-                    root.current-page = 1;
-                }
             }
 
             scale := Scale {
                 width: root.width;
                 height: root.height;
-                product-name: root.selected-product;
-                calories-per-100g: root.selected-calories-per-100g;
-                protein-per-100g: root.selected-protein-per-100g;
-                carbs-per-100g: root.selected-carbs-per-100g;
-                fat-per-100g: root.selected-fat-per-100g;
+                product-name <=> root.selected-product;
+                calories-per-100g <=> root.selected-calories-per-100g;
+                protein-per-100g <=> root.selected-protein-per-100g;
+                carbs-per-100g <=> root.selected-carbs-per-100g;
+                fat-per-100g <=> root.selected-fat-per-100g;
                 open-products => {
                     root.current-page = 2;
                 }
@@ -76,6 +73,7 @@ export component Router inherits Rectangle {
                     root.consumed-carbs += root.selected-carbs-per-100g * grams / 100;
                     root.consumed-fat += root.selected-fat-per-100g * grams / 100;
                     root.logged-items += 1;
+                    scale.editor-open = false;
                     root.current-page = 0;
                 }
             }
@@ -90,6 +88,7 @@ export component Router inherits Rectangle {
                     root.selected-carbs-per-100g = carbs;
                     root.selected-fat-per-100g = fat;
                     scale.grams = 100;
+                    scale.editor-open = true;
                     root.current-page = 1;
                 }
             }

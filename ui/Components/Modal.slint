@@ -1,0 +1,125 @@
+import { Theme } from "../Theme.slint";
+import { PixelButton } from "./Design.slint";
+import { ScrollView } from "std-widgets.slint";
+
+export component Modal inherits Rectangle {
+    in-out property <bool> open: false;
+    in property <string> title;
+    in property <string> primary-label;
+    in property <string> secondary-label;
+    in property <length> panel-height: 420px;
+    callback primary-clicked();
+    callback secondary-clicked();
+
+    visible: root.open;
+    background: transparent;
+
+    Rectangle {
+        width: 100%;
+        height: 100%;
+        background: #19395888;
+
+        TouchArea {
+            width: parent.width;
+            height: parent.height;
+        }
+    }
+
+    Rectangle {
+        width: min(root.width - 24px, 360px);
+        height: min(root.height - 20px, root.panel-height);
+        x: (root.width - self.width) / 2;
+        y: (root.height - self.height) / 2;
+        background: Theme.surface;
+        border-color: Theme.blue-dark;
+        border-width: 2px;
+        border-radius: 3px;
+
+        TouchArea {
+            width: parent.width;
+            height: parent.height;
+        }
+
+        VerticalLayout {
+            spacing: 0px;
+
+            Rectangle {
+                height: 28px;
+                background: Theme.blue;
+
+                HorizontalLayout {
+                    padding-left: 9px;
+                    padding-right: 5px;
+                    spacing: 4px;
+                    cross-axis-alignment: center;
+
+                    Text {
+                        text: root.title;
+                        color: #ffffff;
+                        font-family: Theme.pixel-font;
+                        font-size: 10px;
+                        font-weight: 700;
+                        vertical-alignment: center;
+                    }
+
+                    Rectangle {
+                        horizontal-stretch: 1;
+                        background: transparent;
+                    }
+
+                    PixelButton {
+                        width: 24px;
+                        height: 22px;
+                        cross-axis-self-alignment: center;
+                        label: "X";
+                        clicked => {
+                            root.open = false;
+                        }
+                    }
+                }
+            }
+
+            ScrollView {
+                vertical-stretch: 1;
+                width: 100%;
+                vertical-scrollbar-policy: as-needed;
+                horizontal-scrollbar-policy: always-off;
+                content-width: self.visible-width;
+                content-height: body.preferred-height;
+
+                body := VerticalLayout {
+                    width: parent.width;
+                    padding: 8px;
+                    spacing: 4px;
+                    @children
+                }
+            }
+
+            HorizontalLayout {
+                height: 36px;
+                padding-left: 8px;
+                padding-right: 8px;
+                spacing: 6px;
+
+                if root.secondary-label != "" : PixelButton {
+                    horizontal-stretch: 1;
+                    height: 27px;
+                    label: root.secondary-label;
+                    clicked => {
+                        root.secondary-clicked();
+                    }
+                }
+
+                PixelButton {
+                    horizontal-stretch: 1;
+                    height: 27px;
+                    label: root.primary-label;
+                    primary: true;
+                    clicked => {
+                        root.primary-clicked();
+                    }
+                }
+            }
+        }
+    }
+}
