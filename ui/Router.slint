@@ -1,0 +1,98 @@
+import { Home } from "./Pages/Home.slint";
+import { Scale } from "./Pages/Scale.slint";
+import { Product } from "./Pages/Product.slint";
+
+export component Router inherits Rectangle {
+    in-out property <int> current-page: 0;
+    in-out property <int> consumed-calories: 1240;
+    in-out property <float> consumed-protein: 74;
+    in-out property <float> consumed-carbs: 128;
+    in-out property <float> consumed-fat: 38;
+    in-out property <int> logged-items: 2;
+    in-out property <string> selected-product: "Banana";
+    in-out property <int> selected-calories-per-100g: 89;
+    in-out property <float> selected-protein-per-100g: 1.1;
+    in-out property <float> selected-carbs-per-100g: 23;
+    in-out property <float> selected-fat-per-100g: 0.3;
+
+    sgr := SwipeGestureHandler {
+        handle-swipe-right: root.current-page > 0;
+        handle-swipe-left: root.current-page < 2;
+        swiped => {
+            if self.current-position.x > self.pressed-position.x + self.width / 4 {
+                root.current-page -= 1;
+            } else if self.current-position.x < self.pressed-position.x - self.width / 4 {
+                root.current-page += 1;
+            }
+        }
+
+        HorizontalLayout {
+            property <length> position: - root.current-page * root.width;
+            animate position {
+                duration: 200ms;
+                easing: ease-in-out;
+            }
+            property <length> swipe-offset;
+            x: position + swipe-offset;
+            states [
+                swiping when sgr.swiping: {
+                    swipe-offset: sgr.current-position.x - sgr.pressed-position.x;
+                    out {
+                        animate swipe-offset {
+                            duration: 200ms;
+                            easing: ease-in-out;
+                        }
+                    }
+                }
+            ]
+
+            Home {
+                width: root.width;
+                height: root.height;
+                consumed-calories: root.consumed-calories;
+                consumed-protein: root.consumed-protein;
+                consumed-carbs: root.consumed-carbs;
+                consumed-fat: root.consumed-fat;
+                logged-items: root.logged-items;
+                open-scale => {
+                    root.current-page = 1;
+                }
+            }
+
+            scale := Scale {
+                width: root.width;
+                height: root.height;
+                product-name: root.selected-product;
+                calories-per-100g: root.selected-calories-per-100g;
+                protein-per-100g: root.selected-protein-per-100g;
+                carbs-per-100g: root.selected-carbs-per-100g;
+                fat-per-100g: root.selected-fat-per-100g;
+                open-products => {
+                    root.current-page = 2;
+                }
+                add-to-today(grams) => {
+                    root.consumed-calories += (root.selected-calories-per-100g * grams + 50) / 100;
+                    root.consumed-protein += root.selected-protein-per-100g * grams / 100;
+                    root.consumed-carbs += root.selected-carbs-per-100g * grams / 100;
+                    root.consumed-fat += root.selected-fat-per-100g * grams / 100;
+                    root.logged-items += 1;
+                    root.current-page = 0;
+                }
+            }
+
+            Product {
+                width: root.width;
+                height: root.height;
+                open-scale(name, calories, protein, carbs, fat) => {
+                    root.selected-product = name;
+                    root.selected-calories-per-100g = calories;
+                    root.selected-protein-per-100g = protein;
+                    root.selected-carbs-per-100g = carbs;
+                    root.selected-fat-per-100g = fat;
+                    scale.grams = 100;
+                    root.current-page = 1;
+                }
+            }
+        }
+    }
+}

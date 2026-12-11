@@ -1,0 +1,263 @@
+import { Theme } from "../Theme.slint";
+
+export component PageTitle inherits VerticalLayout {
+    in property <string> eyebrow;
+    in property <string> title;
+    spacing: 3px;
+
+    Text {
+        text: root.eyebrow;
+        color: Theme.blue-dark;
+        font-family: Theme.pixel-font;
+        font-size: 10px;
+        font-weight: 700;
+    }
+
+    Text {
+        text: root.title;
+        color: Theme.ink;
+        font-family: Theme.pixel-font;
+        font-size: 22px;
+        font-weight: 700;
+    }
+}
+
+export component PixelButton inherits Rectangle {
+    in property <string> label;
+    in property <bool> primary: false;
+    callback clicked();
+
+    height: 42px;
+    background: root.primary ? Theme.blue : Theme.surface-raised;
+    border-color: root.primary ? Theme.blue-dark : Theme.line;
+    border-width: 1px;
+    border-radius: 5px;
+
+    Text {
+        text: root.label;
+        color: root.primary ? Theme.surface-raised : Theme.ink;
+        font-family: Theme.pixel-font;
+        font-size: 11px;
+        font-weight: 700;
+        horizontal-alignment: center;
+        vertical-alignment: center;
+    }
+
+    TouchArea {
+        clicked => {
+            root.clicked();
+        }
+    }
+}
+
+export component StatTile inherits Rectangle {
+    in property <string> label;
+    in property <string> value;
+    in property <string> unit;
+    in property <color> accent: Theme.blue;
+
+    background: Theme.surface-raised;
+    border-color: Theme.line;
+    border-width: 1px;
+    border-radius: 5px;
+
+    VerticalLayout {
+        padding: 10px;
+        spacing: 5px;
+
+        Text {
+            text: root.label;
+            color: Theme.muted;
+            font-family: Theme.pixel-font;
+            font-size: 9px;
+            font-weight: 700;
+        }
+
+        HorizontalLayout {
+            alignment: start;
+            spacing: 4px;
+
+            Text {
+                text: root.value;
+                color: root.accent;
+                font-family: Theme.pixel-font;
+                font-size: 20px;
+                font-weight: 700;
+            }
+
+            Text {
+                text: root.unit;
+                color: Theme.muted;
+                font-family: Theme.pixel-font;
+                font-size: 10px;
+                vertical-alignment: bottom;
+            }
+        }
+    }
+}
+
+export component MacroMeter inherits VerticalLayout {
+    in property <string> label;
+    in property <string> amount;
+    in property <float> progress: 0.5;
+    in property <color> accent: Theme.green;
+    spacing: 4px;
+
+    HorizontalLayout {
+        Text {
+            text: root.label;
+            color: Theme.ink;
+            font-family: Theme.pixel-font;
+            font-size: 9px;
+            font-weight: 700;
+        }
+
+        Rectangle {
+            horizontal-stretch: 1;
+            background: transparent;
+        }
+
+        Text {
+            text: root.amount;
+            color: Theme.muted;
+            font-family: Theme.pixel-font;
+            font-size: 9px;
+        }
+    }
+
+    Rectangle {
+        height: 9px;
+        background: #dce4e8;
+        border-color: Theme.line;
+        border-width: 1px;
+        border-radius: 4px;
+
+        Rectangle {
+            x: 0;
+            y: 0;
+            width: parent.width * min(root.progress, 1.0);
+            height: parent.height;
+            background: root.accent;
+            border-radius: 4px;
+        }
+    }
+}
+
+export component ProductCard inherits Rectangle {
+    in property <string> name;
+    in property <string> detail;
+    in property <string> calories;
+    in property <int> calories-per-100g;
+    in property <float> protein-per-100g;
+    in property <float> carbs-per-100g;
+    in property <float> fat-per-100g;
+    callback add(string, int, float, float, float);
+
+    height: 76px;
+    background: Theme.surface-raised;
+    border-color: Theme.line;
+    border-width: 1px;
+    border-radius: 5px;
+
+    HorizontalLayout {
+        padding: 9px;
+        spacing: 8px;
+
+        VerticalLayout {
+            alignment: center;
+            spacing: 4px;
+
+            Text {
+                text: root.name;
+                color: Theme.ink;
+                font-family: Theme.pixel-font;
+                font-size: 12px;
+                font-weight: 700;
+            }
+
+            Text {
+                text: root.detail;
+                color: Theme.muted;
+                font-family: Theme.pixel-font;
+                font-size: 9px;
+            }
+        }
+
+        Rectangle {
+            horizontal-stretch: 1;
+            background: transparent;
+        }
+
+        VerticalLayout {
+            width: 67px;
+            alignment: center;
+            spacing: 4px;
+
+            Text {
+                text: root.calories;
+                color: Theme.blue-dark;
+                font-family: Theme.pixel-font;
+                font-size: 10px;
+                font-weight: 700;
+                horizontal-alignment: center;
+            }
+
+            PixelButton {
+                height: 27px;
+                label: "ADD";
+                primary: true;
+                clicked => {
+                    root.add(
+                        root.name,
+                        root.calories-per-100g,
+                        root.protein-per-100g,
+                        root.carbs-per-100g,
+                        root.fat-per-100g
+                    );
+                }
+            }
+        }
+    }
+}
+
+export component NavItem inherits Rectangle {
+    in property <string> icon;
+    in property <string> label;
+    in property <bool> selected: false;
+    in property <int> page-index;
+    callback navigate(int);
+
+    background: root.selected ? #dce9f4 : transparent;
+    border-color: root.selected ? Theme.blue : transparent;
+    border-width: 1px;
+    border-radius: 4px;
+
+    VerticalLayout {
+        alignment: center;
+        spacing: 2px;
+
+        Text {
+            text: root.icon;
+            color: root.selected ? Theme.blue-dark : Theme.muted;
+            font-family: Theme.pixel-font;
+            font-size: 12px;
+            font-weight: 700;
+            horizontal-alignment: center;
+        }
+
+        Text {
+            text: root.label;
+            color: root.selected ? Theme.blue-dark : Theme.muted;
+            font-family: Theme.pixel-font;
+            font-size: 8px;
+            font-weight: 700;
+            horizontal-alignment: center;
+        }
+    }
+
+    TouchArea {
+        clicked => {
+            root.navigate(root.page-index);
+        }
+    }
+}

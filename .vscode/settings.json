@@ -1,0 +1,9 @@
+{
+    "[rust]": {
+        "editor.defaultFormatter": "rust-lang.rust-analyzer"
+    },
+    "[slint]": {
+        "editor.defaultFormatter": "Slint.slint",
+        "editor.formatOnSave": true
+    }
+}

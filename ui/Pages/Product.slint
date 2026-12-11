@@ -1,0 +1,130 @@
+import { Theme } from "../Theme.slint";
+import { PageTitle, ProductCard } from "../Components/Design.slint";
+import { LineEdit } from "std-widgets.slint";
+
+export component Product inherits Rectangle {
+    callback open-scale(string, int, float, float, float);
+    background: Theme.background;
+
+    VerticalLayout {
+        padding: 16px;
+        spacing: 12px;
+
+        PageTitle {
+            eyebrow: "YOUR FOOD LIBRARY";
+            title: "Products";
+        }
+
+        Rectangle {
+            height: 42px;
+            background: Theme.surface-raised;
+            border-color: Theme.line;
+            border-width: 1px;
+            border-radius: 5px;
+
+            LineEdit {
+                x: 6px;
+                y: 3px;
+                width: parent.width - 12px;
+                height: parent.height - 6px;
+                placeholder-text: "Search foods...";
+                font-family: Theme.pixel-font;
+                font-size: 11px;
+            }
+        }
+
+        HorizontalLayout {
+            height: 24px;
+            spacing: 6px;
+
+            Text {
+                text: "RECENT";
+                color: Theme.blue-dark;
+                font-family: Theme.pixel-font;
+                font-size: 9px;
+                font-weight: 700;
+                vertical-alignment: center;
+            }
+
+            Rectangle {
+                horizontal-stretch: 1;
+                background: transparent;
+            }
+
+            Text {
+                text: "PER 100 G";
+                color: Theme.muted;
+                font-family: Theme.pixel-font;
+                font-size: 8px;
+                vertical-alignment: center;
+            }
+        }
+
+        ProductCard {
+            name: "Banana";
+            detail: "Fruit  /  1.1 P  /  23 C  /  0.3 F";
+            calories: "89 kcal";
+            calories-per-100g: 89;
+            protein-per-100g: 1.1;
+            carbs-per-100g: 23;
+            fat-per-100g: 0.3;
+            add(name, calories, protein, carbs, fat) => {
+                root.open-scale(name, calories, protein, carbs, fat);
+            }
+        }
+
+        ProductCard {
+            name: "Rolled oats";
+            detail: "Grains  /  17 P  /  66 C  /  7 F";
+            calories: "389 kcal";
+            calories-per-100g: 389;
+            protein-per-100g: 17;
+            carbs-per-100g: 66;
+            fat-per-100g: 7;
+            add(name, calories, protein, carbs, fat) => {
+                root.open-scale(name, calories, protein, carbs, fat);
+            }
+        }
+
+        ProductCard {
+            name: "Greek yogurt";
+            detail: "Dairy  /  10 P  /  4 C  /  0.4 F";
+            calories: "59 kcal";
+            calories-per-100g: 59;
+            protein-per-100g: 10;
+            carbs-per-100g: 4;
+            fat-per-100g: 0.4;
+            add(name, calories, protein, carbs, fat) => {
+                root.open-scale(name, calories, protein, carbs, fat);
+            }
+        }
+
+        ProductCard {
+            name: "Blueberries";
+            detail: "Fruit  /  0.7 P  /  14 C  /  0.3 F";
+            calories: "57 kcal";
+            calories-per-100g: 57;
+            protein-per-100g: 0.7;
+            carbs-per-100g: 14;
+            fat-per-100g: 0.3;
+            add(name, calories, protein, carbs, fat) => {
+                root.open-scale(name, calories, protein, carbs, fat);
+            }
+        }
+
+        Rectangle {
+            vertical-stretch: 1;
+            background: transparent;
+
+            Text {
+                text: "TIP: ADD A FOOD, THEN WEIGH YOUR PORTION.";
+                color: Theme.muted;
+                font-family: Theme.pixel-font;
+                font-size: 8px;
+                horizontal-alignment: center;
+                vertical-alignment: center;
+                wrap: word-wrap;
+            }
+        }
+    }
+}

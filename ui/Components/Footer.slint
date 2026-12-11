@@ -1,0 +1,49 @@
+import { Theme } from "../Theme.slint";
+import { NavItem } from "./Design.slint";
+
+export component Footer inherits Rectangle {
+    in property <int> selected-index: 0;
+    callback navigate(int);
+    height: 60px;
+    background: Theme.surface;
+    border-color: Theme.line;
+    border-width: 1px;
+
+    HorizontalLayout {
+        padding: 5px;
+        spacing: 8px;
+
+        NavItem {
+            horizontal-stretch: 1;
+            icon: "01";
+            label: "HOME";
+            page-index: 0;
+            selected: root.selected-index == 0;
+            navigate(page) => {
+                root.navigate(page);
+            }
+        }
+
+        NavItem {
+            horizontal-stretch: 1;
+            icon: "02";
+            label: "SCALE";
+            page-index: 1;
+            selected: root.selected-index == 1;
+            navigate(page) => {
+                root.navigate(page);
+            }
+        }
+
+        NavItem {
+            horizontal-stretch: 1;
+            icon: "03";
+            label: "PRODUCTS";
+            page-index: 2;
+            selected: root.selected-index == 2;
+            navigate(page) => {
+                root.navigate(page);
+            }
+        }
+    }
+}
