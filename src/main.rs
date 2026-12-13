@@ -1,13 +1,9 @@
-mod database;
-slint::include_modules!();
-
-#[cfg(target_os = "android")]
-#[unsafe(no_mangle)]
-fn android_main(app: slint::android::AndroidApp) {
-    slint::android::init(app).unwrap();
-
-    database::connection::init();
-
-    let main_window = AppWindow::new().unwrap();
-    main_window.run().unwrap();
+fn main() {
+    #[cfg(not(target_os = "android"))]
+    {
+        let path = std::env::var_os("SALUBRIS_DB_PATH")
+            .map(std::path::PathBuf::from)
+            .unwrap_or_else(|| std::path::PathBuf::from("salubris.sqlite"));
+        salubris_rust_slint::run_app(path).expect("Failed to run Salubris");
+    }
 }

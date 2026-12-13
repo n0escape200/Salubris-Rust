@@ -1,38 +1,44 @@
-# Slint Rust Template
+# Salubris
 
-A template for a Rust application that's using [Slint](https://slint.rs/) for the user interface.
+Salubris is a lightweight food journal built with Rust, SQLite, and Slint. It lets you maintain a food library, record food by weight, and review today's logged entries.
 
-## About
+## Features
 
-This template helps you get started developing a Rust application with Slint as toolkit
-for the user interface. It demonstrates the integration between the `.slint` UI markup and
-Rust code, how to react to callbacks, get and set properties, and use basic widgets.
+- Save product nutrition per 100 g: kcal, protein, fats, and carbs.
+- Add, edit, and delete products.
+- Create scale entries with the current local date and time and a weight in grams.
+- Edit or delete scale entries and view today's food history.
+- Preserve each entry's product name and nutrition snapshot when its product is later edited or deleted.
 
-## Usage
+## Build and run
 
-1. Install Rust by following its [getting-started guide](https://www.rust-lang.org/learn/get-started).
-   Once this is done, you should have the `rustc` compiler and the `cargo` build system installed in your `PATH`.
-2. Download and extract the [ZIP archive of this repository](https://github.com/slint-ui/slint-rust-template/archive/refs/heads/main.zip).
-3. Rename the extracted directory and change into it:
-    ```
-    mv slint-rust-template-main my-project
-    cd my-project    
-    ```
-4. Build with `cargo`:
-    ```
-    cargo build
-    ```
-5. Run the application binary:
-    ```
-    cargo run
-    ```
+```sh
+cargo build
+cargo run
+```
 
-We recommend using an IDE for development, along with our [LSP-based IDE integration for `.slint` files](https://github.com/slint-ui/slint/blob/master/tools/lsp/README.md). You can also load this project directly in [Visual Studio Code](https://code.visualstudio.com) and install our [Slint extension](https://marketplace.visualstudio.com/items?itemName=Slint.slint).
+On desktop, the SQLite database defaults to `salubris.sqlite` in the current directory. Set `SALUBRIS_DB_PATH` to use another file:
 
-## Next Steps
+```sh
+SALUBRIS_DB_PATH=/path/to/salubris.sqlite cargo run
+```
 
-We hope that this template helps you get started, and that you enjoy exploring making user interfaces with Slint. To learn more
-about the Slint APIs and the `.slint` markup language, check out our [online documentation](https://slint.dev/docs).
+On Android, the database is stored in the app's private data directory.
 
-Don't forget to edit this readme to replace it by yours, and edit the `name =` field in `Cargo.toml` to match the name of your
-project.
+## Test
+
+```sh
+cargo test
+```
+
+## Screenshots
+
+![Salubris Home page with larger, bolder text and opaque black system bars](screenshots/salubris-home.png)
+
+![Scale page with larger, bolder text](screenshots/salubris-scale.png)
+
+![Scale-entry modal with larger text, product selector, and numeric weight field](screenshots/scale-entry-modal.png)
+
+![Products page with larger, bolder text](screenshots/salubris-products.png)
+
+![Add Product modal with its vertically stacked fields](screenshots/add-product-modal.png)

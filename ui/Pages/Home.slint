@@ -1,13 +1,15 @@
 import { Theme } from "../Theme.slint";
-import { PageTitle, StatTile } from "../Components/Design.slint";
-import { ScrollView } from "std-widgets.slint";
+import { AppData, Logic } from "../State.slint";
+import { PageTitle, PixelButton } from "../Components/Design.slint";
+import { Modal } from "../Components/Modal.slint";
+import { LineEdit, ScrollView } from "std-widgets.slint";
 
 export component Home inherits Rectangle {
-    in property <int> consumed-calories: 1240;
-    in property <float> consumed-protein: 74;
-    in property <float> consumed-carbs: 128;
-    in property <float> consumed-fat: 38;
-    in property <int> logged-items: 2;
+    in-out property <bool> edit-entry-open: false;
+    in-out property <bool> submit-attempted: false;
+    in-out property <int> draft-entry-id: 0;
+    in-out property <int> draft-grams: 100;
+    in-out property <string> draft-grams-text: "100";
     background: transparent;
 
     ScrollView {
@@ -25,262 +27,204 @@ export component Home inherits Rectangle {
 
             PageTitle {
                 eyebrow: "TODAY'S FOOD LOG";
-                title: "Today's intake";
+                title: "Today's entries";
             }
 
             Rectangle {
-                height: 119px;
-                background: Theme.blue;
-                border-color: Theme.blue-dark;
+                height: 30px;
+                background: Theme.surface-raised;
+                border-color: Theme.line;
                 border-width: 1px;
                 border-radius: 2px;
 
-                VerticalLayout {
-                    padding: 9px;
-                    spacing: 5px;
+                HorizontalLayout {
+                    padding-left: 7px;
+                    padding-right: 7px;
+                    spacing: 6px;
+                    cross-axis-alignment: center;
 
                     Text {
-                        text: "ENERGY CONSUMED";
-                        color: #e0efff;
+                        text: "DATE";
+                        color: Theme.blue-dark;
                         font-family: Theme.pixel-font;
-                        font-size: 9px;
+                        font-size: 14px;
                         font-weight: 700;
                     }
 
-                    HorizontalLayout {
-                        alignment: start;
-                        spacing: 5px;
-
-                        Text {
-                            text: "\{root.consumed-calories}";
-                            color: Theme.surface-raised;
-                            font-family: Theme.pixel-font;
-                            font-size: 25px;
-                            font-weight: 700;
-                        }
-
-                        Text {
-                            text: "/ 2,000 kcal";
-                            color: #d0e5f7;
-                            font-family: Theme.pixel-font;
-                            font-size: 9px;
-                            vertical-alignment: bottom;
-                        }
-                    }
-
-                    Rectangle {
-                        height: 8px;
-                        background: #1d5792;
-                        border-color: #174e89;
-                        border-width: 1px;
-
-                        Rectangle {
-                            width: parent.width * min(root.consumed-calories / 2000.0, 1.0);
-                            height: parent.height;
-                            background: Theme.green;
-                        }
-                    }
-
-                    HorizontalLayout {
-                        Text {
-                            text: "\{max(0, 2000 - root.consumed-calories)} kcal remaining";
-                            color: #e0efff;
-                            font-family: Theme.pixel-font;
-                            font-size: 8px;
-                        }
-
-                        Rectangle {
-                            horizontal-stretch: 1;
-                            background: transparent;
-                        }
-
-                        Text {
-                            text: "\{root.logged-items} items";
-                            color: #d0e5f7;
-                            font-family: Theme.pixel-font;
-                            font-size: 9px;
-                        }
+                    Text {
+                        text: AppData.current-day;
+                        color: Theme.ink;
+                        font-family: Theme.pixel-font;
+                        font-size: 15px;
                     }
                 }
             }
 
             Text {
-                text: "MACRONUTRIENTS";
+                text: "FOOD HISTORY";
                 color: Theme.blue-dark;
                 font-family: Theme.pixel-font;
-                font-size: 9px;
+                font-size: 15px;
                 font-weight: 700;
             }
 
-            HorizontalLayout {
-                height: 60px;
-                spacing: 4px;
-
-                StatTile {
-                    horizontal-stretch: 1;
-                    label: "PROTEIN";
-                    value: "\{root.consumed-protein}";
-                    unit: "g";
-                    accent: Theme.green;
-                }
-
-                StatTile {
-                    horizontal-stretch: 1;
-                    label: "CARBS";
-                    value: "\{root.consumed-carbs}";
-                    unit: "g";
-                    accent: Theme.orange;
-                }
-
-                StatTile {
-                    horizontal-stretch: 1;
-                    label: "FAT";
-                    value: "\{root.consumed-fat}";
-                    unit: "g";
-                    accent: Theme.red;
-                }
-            }
-
-            Rectangle {
-                height: 58px;
-                background: Theme.surface;
+            if AppData.today-entries.length == 0: Rectangle {
+                height: 42px;
+                background: Theme.surface-raised;
                 border-color: Theme.line;
                 border-width: 1px;
                 border-radius: 2px;
 
-                VerticalLayout {
-                    padding: 7px;
-                    spacing: 4px;
+                Text {
+                    x: 8px;
+                    y: 0;
+                    width: parent.width - 16px;
+                    height: parent.height;
+                    text: "Nothing logged today yet. Add food from the scale page.";
+                    color: Theme.muted;
+                    font-family: Theme.pixel-font;
+                    font-size: 15px;
+                    vertical-alignment: center;
+                    wrap: word-wrap;
+                }
+            }
 
-                    HorizontalLayout {
+            for entry in AppData.today-entries: Rectangle {
+                height: 45px;
+                background: Theme.surface-raised;
+                border-color: Theme.line;
+                border-width: 1px;
+                border-radius: 2px;
+
+                HorizontalLayout {
+                    padding-left: 6px;
+                    padding-right: 6px;
+                    spacing: 5px;
+                    cross-axis-alignment: center;
+
+                    VerticalLayout {
+                        horizontal-stretch: 1;
+                        alignment: center;
+                        spacing: 2px;
+
                         Text {
-                            text: "DAILY STEPS";
-                            color: Theme.blue-dark;
-                            font-family: Theme.pixel-font;
-                            font-size: 8px;
-                            font-weight: 700;
-                        }
-
-                        Rectangle {
-                            horizontal-stretch: 1;
-                            background: transparent;
-                        }
-
-                        Text {
-                            text: "6,420 / 8,000";
+                            text: "\{entry.logged-at}  \{entry.product-name}";
                             color: Theme.ink;
                             font-family: Theme.pixel-font;
-                            font-size: 9px;
+                            font-size: 14px;
                             font-weight: 700;
+                            overflow: elide;
+                        }
+
+                        Text {
+                            text: "\{entry.grams} g  /  \{(entry.kcal * entry.grams / 100.0).to-fixed(0)} kcal";
+                            color: Theme.blue-dark;
+                            font-family: Theme.pixel-font;
+                            font-size: 14px;
                         }
                     }
 
-                    Rectangle {
-                        height: 6px;
-                        background: #d5dce1;
-                        border-color: Theme.line;
-                        border-width: 1px;
+                    PixelButton {
+                        width: 43px;
+                        height: 24px;
+                        label: "EDIT";
+                        clicked => {
+                            root.draft-entry-id = entry.id;
+                            root.draft-grams = entry.grams;
+                            root.draft-grams-text = "\{entry.grams}";
+                            root.submit-attempted = false;
+                            root.edit-entry-open = true;
+                        }
+                    }
 
-                        Rectangle {
-                            width: parent.width * 0.8025;
-                            height: parent.height;
-                            background: Theme.green;
+                    PixelButton {
+                        width: 40px;
+                        height: 24px;
+                        label: "DEL";
+                        clicked => {
+                            Logic.delete-scale-entry(entry.id);
                         }
                     }
                 }
             }
+        }
+    }
 
-            Text {
-                text: "TODAY'S HISTORY";
-                color: Theme.blue-dark;
-                font-family: Theme.pixel-font;
-                font-size: 8px;
-                font-weight: 700;
-            }
+    Text {
+        visible: AppData.error-message != "";
+        x: 9px;
+        y: parent.height - self.height - 5px;
+        width: parent.width - 18px;
+        text: AppData.error-message;
+        color: Theme.red;
+        font-family: Theme.pixel-font;
+        font-size: 14px;
+        wrap: word-wrap;
+    }
 
-            Rectangle {
-                height: 34px;
-                background: Theme.surface-raised;
-                border-color: Theme.line;
-                border-width: 1px;
-                border-radius: 2px;
-
-                HorizontalLayout {
-                    padding-left: 7px;
-                    padding-right: 7px;
-                    spacing: 6px;
-                    cross-axis-alignment: center;
-
-                    Text {
-                        text: "08:30";
-                        color: Theme.muted;
-                        font-family: Theme.pixel-font;
-                        font-size: 8px;
-                    }
-
-                    Text {
-                        text: "Oats + blueberries";
-                        color: Theme.ink;
-                        font-family: Theme.pixel-font;
-                        font-size: 9px;
-                        font-weight: 700;
-                    }
-
-                    Rectangle {
-                        horizontal-stretch: 1;
-                        background: transparent;
-                    }
-
-                    Text {
-                        text: "420 kcal";
-                        color: Theme.blue-dark;
-                        font-family: Theme.pixel-font;
-                        font-size: 8px;
-                    }
+    Modal {
+        open <=> root.edit-entry-open;
+        title: "Edit scale entry";
+        primary-label: "SAVE WEIGHT";
+        secondary-label: "CANCEL";
+        panel-height: 200px;
+        primary-clicked => {
+            root.submit-attempted = true;
+            if root.draft-grams-text.is-float()
+                && root.draft-grams-text.to-float() >= 1
+                && root.draft-grams-text.to-float() <= 5000 {
+                root.draft-grams = root.draft-grams-text.to-float();
+                if Logic.update-scale-entry(root.draft-entry-id, root.draft-grams) {
+                    root.edit-entry-open = false;
+                    root.submit-attempted = false;
                 }
             }
+        }
+        secondary-clicked => {
+            root.edit-entry-open = false;
+        }
 
-            Rectangle {
-                height: 34px;
-                background: Theme.surface-raised;
-                border-color: Theme.line;
-                border-width: 1px;
-                border-radius: 2px;
+        Text {
+            visible: AppData.error-message != "";
+            text: AppData.error-message;
+            color: Theme.red;
+            font-family: Theme.pixel-font;
+            font-size: 14px;
+            wrap: word-wrap;
+        }
 
-                HorizontalLayout {
-                    padding-left: 7px;
-                    padding-right: 7px;
-                    spacing: 6px;
-                    cross-axis-alignment: center;
+        Text {
+            text: "AMOUNT IN GRAMS";
+            color: Theme.blue-dark;
+            font-family: Theme.pixel-font;
+            font-size: 14px;
+            font-weight: 700;
+        }
 
-                    Text {
-                        text: "12:15";
-                        color: Theme.muted;
-                        font-family: Theme.pixel-font;
-                        font-size: 8px;
-                    }
-
-                    Text {
-                        text: "Lunch";
-                        color: Theme.ink;
-                        font-family: Theme.pixel-font;
-                        font-size: 9px;
-                        font-weight: 700;
-                    }
-
-                    Rectangle {
-                        horizontal-stretch: 1;
-                        background: transparent;
-                    }
-
-                    Text {
-                        text: "820 kcal";
-                        color: Theme.blue-dark;
-                        font-family: Theme.pixel-font;
-                        font-size: 8px;
-                    }
+        LineEdit {
+            height: 30px;
+            input-type: number;
+            text <=> root.draft-grams-text;
+            font-family: Theme.pixel-font;
+            font-size: 16px;
+            horizontal-alignment: right;
+            edited(value) => {
+                if value.is-float() {
+                    root.draft-grams = value.to-float();
                 }
             }
+        }
+
+        Text {
+            visible: root.submit-attempted
+                && (!root.draft-grams-text.is-float()
+                || root.draft-grams-text.to-float() < 1
+                || root.draft-grams-text.to-float() > 5000);
+            text: "Enter a weight from 1 to 5000 g.";
+            color: Theme.red;
+            font-family: Theme.pixel-font;
+            font-size: 14px;
+            wrap: word-wrap;
         }
     }
 }

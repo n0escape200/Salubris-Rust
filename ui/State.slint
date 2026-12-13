@@ -1,0 +1,37 @@
+export struct ProductRecord {
+    id: int,
+    name: string,
+    category: string,
+    kcal: int,
+    protein: float,
+    fats: float,
+    carbs: float,
+}
+
+export struct ScaleRecord {
+    id: int,
+    logged-at: string,
+    product-name: string,
+    grams: int,
+    kcal: float,
+    protein: float,
+    fats: float,
+    carbs: float,
+}
+
+export global AppData {
+    in property <[ProductRecord]> products: [];
+    in property <[string]> product-names: [];
+    in property <[ScaleRecord]> today-entries: [];
+    in property <string> current-day: "";
+    in property <string> error-message: "";
+}
+
+export global Logic {
+    callback refresh();
+    callback save-product(int, string, string, int, float, float, float) -> bool;
+    callback delete-product(int) -> bool;
+    callback add-scale-entry(int, int) -> bool;
+    callback update-scale-entry(int, int) -> bool;
+    callback delete-scale-entry(int) -> bool;
+}

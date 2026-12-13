@@ -1,20 +1,48 @@
 import { Theme } from "../Theme.slint";
+import { AppData, Logic } from "../State.slint";
 import { PageTitle, PixelButton, MacroMeter } from "../Components/Design.slint";
 import { Modal } from "../Components/Modal.slint";
-import { ScrollView, SpinBox } from "std-widgets.slint";
+import { ComboBox, LineEdit, ScrollView } from "std-widgets.slint";
 
 export component Scale inherits Rectangle {
     preferred-width: 360px;
     preferred-height: 640px;
     in-out property <int> grams: 100;
+    in-out property <string> grams-text: "100";
+    in-out property <bool> submit-attempted: false;
     in-out property <bool> editor-open: false;
-    in-out property <string> product-name: "Banana";
-    in-out property <int> calories-per-100g: 89;
-    in-out property <float> protein-per-100g: 1.1;
-    in-out property <float> carbs-per-100g: 23;
-    in-out property <float> fat-per-100g: 0.3;
-    callback open-products();
-    callback add-to-today(int);
+    in-out property <int> product-index: -1;
+    in-out property <int> product-id: -1;
+    in-out property <string> product-name: "";
+    in-out property <int> calories-per-100g: 0;
+    in-out property <float> protein-per-100g: 0;
+    in-out property <float> carbs-per-100g: 0;
+    in-out property <float> fat-per-100g: 0;
+    property <int> active-product-id: root.product-index >= 0
+        && root.product-index < AppData.products.length
+        ? AppData.products[root.product-index].id
+        : root.product-id;
+    property <string> active-product-name: root.product-index >= 0
+        && root.product-index < AppData.products.length
+        ? AppData.products[root.product-index].name
+        : root.product-name;
+    property <int> active-calories-per-100g: root.product-index >= 0
+        && root.product-index < AppData.products.length
+        ? AppData.products[root.product-index].kcal
+        : root.calories-per-100g;
+    property <float> active-protein-per-100g: root.product-index >= 0
+        && root.product-index < AppData.products.length
+        ? AppData.products[root.product-index].protein
+        : root.protein-per-100g;
+    property <float> active-carbs-per-100g: root.product-index >= 0
+        && root.product-index < AppData.products.length
+        ? AppData.products[root.product-index].carbs
+        : root.carbs-per-100g;
+    property <float> active-fat-per-100g: root.product-index >= 0
+        && root.product-index < AppData.products.length
+        ? AppData.products[root.product-index].fats
+        : root.fat-per-100g;
+    callback entry-added();
     background: transparent;
 
     ScrollView {
@@ -50,7 +78,7 @@ export component Scale inherits Rectangle {
                         text: "READY TO WEIGH";
                         color: Theme.blue-dark;
                         font-family: Theme.pixel-font;
-                        font-size: 8px;
+                        font-size: 14px;
                         font-weight: 700;
                     }
 
@@ -58,7 +86,7 @@ export component Scale inherits Rectangle {
                         text: "Choose a food, enter its weight, and review its nutrition.";
                         color: Theme.ink;
                         font-family: Theme.pixel-font;
-                        font-size: 9px;
+                        font-size: 15px;
                         wrap: word-wrap;
                     }
                 }
@@ -69,10 +97,23 @@ export component Scale inherits Rectangle {
                 label: "OPEN FOOD ENTRY";
                 primary: true;
                 clicked => {
+                    root.submit-attempted = false;
                     root.editor-open = true;
                 }
             }
         }
+    }
+
+    Text {
+        visible: AppData.error-message != "";
+        x: 9px;
+        y: parent.height - self.height - 5px;
+        width: parent.width - 18px;
+        text: AppData.error-message;
+        color: Theme.red;
+        font-family: Theme.pixel-font;
+        font-size: 14px;
+        wrap: word-wrap;
     }
 
     Modal {
@@ -82,78 +123,53 @@ export component Scale inherits Rectangle {
         secondary-label: "CANCEL";
         panel-height: 420px;
         primary-clicked => {
-            root.add-to-today(root.grams);
+            root.submit-attempted = true;
+            if root.product-index >= 0
+                && root.product-index < AppData.products.length
+                && root.grams-text.is-float()
+                && root.grams-text.to-float() >= 1
+                && root.grams-text.to-float() <= 5000 {
+                root.grams = root.grams-text.to-float();
+                if Logic.add-scale-entry(root.active-product-id, root.grams) {
+                    root.editor-open = false;
+                    root.entry-added();
+                }
+            }
         }
         secondary-clicked => {
             root.editor-open = false;
         }
 
         Text {
+            visible: AppData.error-message != "";
+            text: AppData.error-message;
+            color: Theme.red;
+            font-family: Theme.pixel-font;
+            font-size: 14px;
+            wrap: word-wrap;
+        }
+
+        Text {
             text: "SELECT A PRODUCT";
             color: Theme.blue-dark;
             font-family: Theme.pixel-font;
-            font-size: 8px;
+            font-size: 14px;
             font-weight: 700;
         }
 
-        PixelButton {
-            height: 26px;
-            label: "Banana - 89 kcal / 100 g";
-            primary: root.product-name == "Banana";
-            clicked => {
-                root.product-name = "Banana";
-                root.calories-per-100g = 89;
-                root.protein-per-100g = 1.1;
-                root.carbs-per-100g = 23;
-                root.fat-per-100g = 0.3;
-            }
+        Text {
+            visible: AppData.products.length == 0;
+            text: "Add a product in the library before logging food.";
+            color: Theme.muted;
+            font-family: Theme.pixel-font;
+            font-size: 14px;
+            wrap: word-wrap;
         }
 
-        PixelButton {
-            height: 26px;
-            label: "Rolled oats - 389 kcal / 100 g";
-            primary: root.product-name == "Rolled oats";
-            clicked => {
-                root.product-name = "Rolled oats";
-                root.calories-per-100g = 389;
-                root.protein-per-100g = 17;
-                root.carbs-per-100g = 66;
-                root.fat-per-100g = 7;
-            }
-        }
-
-        PixelButton {
-            height: 26px;
-            label: "Greek yogurt - 59 kcal / 100 g";
-            primary: root.product-name == "Greek yogurt";
-            clicked => {
-                root.product-name = "Greek yogurt";
-                root.calories-per-100g = 59;
-                root.protein-per-100g = 10;
-                root.carbs-per-100g = 4;
-                root.fat-per-100g = 0.4;
-            }
-        }
-
-        PixelButton {
-            height: 26px;
-            label: "Blueberries - 57 kcal / 100 g";
-            primary: root.product-name == "Blueberries";
-            clicked => {
-                root.product-name = "Blueberries";
-                root.calories-per-100g = 57;
-                root.protein-per-100g = 0.7;
-                root.carbs-per-100g = 14;
-                root.fat-per-100g = 0.3;
-            }
-        }
-
-        PixelButton {
-            height: 24px;
-            label: "BROWSE FULL LIBRARY";
-            clicked => {
-                root.open-products();
-            }
+        product-selector := ComboBox {
+            enabled: AppData.products.length > 0;
+            model: AppData.product-names;
+            current-index <=> root.product-index;
         }
 
         Rectangle {
@@ -169,7 +185,7 @@ export component Scale inherits Rectangle {
                 text: "WEIGHT";
                 color: Theme.ink;
                 font-family: Theme.pixel-font;
-                font-size: 9px;
+                font-size: 15px;
                 font-weight: 700;
                 vertical-alignment: center;
             }
@@ -179,23 +195,41 @@ export component Scale inherits Rectangle {
                 background: transparent;
             }
 
-            SpinBox {
+            LineEdit {
                 width: 92px;
                 height: 27px;
-                minimum: 1;
-                maximum: 5000;
-                step-size: 10;
-                value <=> root.grams;
+                input-type: number;
+                text <=> root.grams-text;
+                font-family: Theme.pixel-font;
+                font-size: 16px;
                 horizontal-alignment: right;
+                edited(value) => {
+                    if value.is-float() {
+                        root.grams = value.to-float();
+                    }
+                }
             }
 
             Text {
                 text: "g";
                 color: Theme.ink;
                 font-family: Theme.pixel-font;
-                font-size: 10px;
+                font-size: 16px;
                 vertical-alignment: center;
             }
+        }
+
+        Text {
+            visible: root.submit-attempted
+                && (root.product-index < 0
+                || !root.grams-text.is-float()
+                || root.grams-text.to-float() < 1
+                || root.grams-text.to-float() > 5000);
+            text: "Choose a product and enter a weight from 1 to 5000 g.";
+            color: Theme.red;
+            font-family: Theme.pixel-font;
+            font-size: 14px;
+            wrap: word-wrap;
         }
 
         Rectangle {
@@ -212,36 +246,38 @@ export component Scale inherits Rectangle {
                     text: "NUTRITION PREVIEW";
                     color: Theme.blue-dark;
                     font-family: Theme.pixel-font;
-                    font-size: 8px;
+                    font-size: 14px;
                     font-weight: 700;
                 }
 
                 Text {
-                    text: "\{root.calories-per-100g * root.grams / 100.0} kcal";
+                    text: root.active-product-name == ""
+                        ? "Choose a product to preview nutrition."
+                        : "\{root.active-product-name}: \{root.active-calories-per-100g * root.grams / 100} kcal";
                     color: Theme.ink;
                     font-family: Theme.pixel-font;
-                    font-size: 10px;
+                    font-size: 16px;
                     font-weight: 700;
                 }
 
                 MacroMeter {
                     label: "PROTEIN";
-                    amount: "\{root.protein-per-100g * root.grams / 100} g";
-                    progress: root.protein-per-100g * root.grams / 12000;
+                    amount: "\{root.active-protein-per-100g * root.grams / 100} g";
+                    progress: root.active-protein-per-100g * root.grams / 12000;
                     accent: Theme.green;
                 }
 
                 MacroMeter {
                     label: "CARBS";
-                    amount: "\{root.carbs-per-100g * root.grams / 100} g";
-                    progress: root.carbs-per-100g * root.grams / 25000;
+                    amount: "\{root.active-carbs-per-100g * root.grams / 100} g";
+                    progress: root.active-carbs-per-100g * root.grams / 25000;
                     accent: Theme.orange;
                 }
 
                 MacroMeter {
                     label: "FAT";
-                    amount: "\{root.fat-per-100g * root.grams / 100} g";
-                    progress: root.fat-per-100g * root.grams / 6500;
+                    amount: "\{root.active-fat-per-100g * root.grams / 100} g";
+                    progress: root.active-fat-per-100g * root.grams / 6500;
                     accent: Theme.red;
                 }
             }

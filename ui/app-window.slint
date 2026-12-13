@@ -1,25 +1,32 @@
-import {Router} from "./Router.slint";
-import {Footer} from "./Components/Footer.slint";
-import {Theme} from "./Theme.slint";
-import {XpWallpaper} from "./Components/XpWallpaper.slint";
-import {Palette} from "std-widgets.slint";
+import { Router } from "./Router.slint";
+import { Footer } from "./Components/Footer.slint";
+import { Theme } from "./Theme.slint";
+export { AppData, Logic, ProductRecord, ScaleRecord } from "./State.slint";
+import { XpWallpaper } from "./Components/XpWallpaper.slint";
+import { Palette } from "std-widgets.slint";
 
 export component AppWindow inherits Window {
     preferred-width: 390px;
     preferred-height: 800px;
-    background: transparent;
+    default-font-size: 16px;
+    default-font-weight: 700;
+    background: #000000;
     init => {
         Palette.color-scheme = ColorScheme.light;
     }
 
     XpWallpaper {
-        x: 0;
-        y: 0;
-        width: 100%;
-        height: 100%;
+        x: root.safe-area-insets.left;
+        y: root.safe-area-insets.top;
+        width: root.width - root.safe-area-insets.left - root.safe-area-insets.right;
+        height: root.height - root.safe-area-insets.top - root.safe-area-insets.bottom;
     }
 
     VerticalLayout {
+        x: root.safe-area-insets.left;
+        y: root.safe-area-insets.top;
+        width: root.width - root.safe-area-insets.left - root.safe-area-insets.right;
+        height: root.height - root.safe-area-insets.top - root.safe-area-insets.bottom;
         padding: 3px;
         spacing: 0px;
 
@@ -46,7 +53,7 @@ export component AppWindow inherits Window {
                         text: "S";
                         color: Theme.blue-dark;
                         font-family: Theme.pixel-font;
-                        font-size: 11px;
+                        font-size: 16px;
                         font-weight: 700;
                         horizontal-alignment: center;
                         vertical-alignment: center;
@@ -54,10 +61,10 @@ export component AppWindow inherits Window {
                 }
 
                 Text {
-                    text: "Salubris - Food Journal";
+                    text: "Salubris";
                     color: #ffffff;
                     font-family: Theme.pixel-font;
-                    font-size: 10px;
+                    font-size: 16px;
                     font-weight: 700;
                     vertical-alignment: center;
                 }

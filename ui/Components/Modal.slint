@@ -11,7 +11,12 @@ export component Modal inherits Rectangle {
     callback primary-clicked();
     callback secondary-clicked();
 
-    visible: root.open;
+    visible: root.open || root.opacity > 0;
+    opacity: root.open ? 1 : 0;
+    animate opacity {
+        duration: 180ms;
+        easing: ease-out;
+    }
     background: transparent;
 
     Rectangle {
@@ -29,7 +34,12 @@ export component Modal inherits Rectangle {
         width: min(root.width - 24px, 360px);
         height: min(root.height - 20px, root.panel-height);
         x: (root.width - self.width) / 2;
-        y: (root.height - self.height) / 2;
+        y: (root.height - self.height) / 2 + (root.open ? 0px : 8px);
+        transform-scale: root.open ? 1 : 0.96;
+        animate y, transform-scale {
+            duration: 180ms;
+            easing: ease-out;
+        }
         background: Theme.surface;
         border-color: Theme.blue-dark;
         border-width: 2px;
@@ -57,7 +67,7 @@ export component Modal inherits Rectangle {
                         text: root.title;
                         color: #ffffff;
                         font-family: Theme.pixel-font;
-                        font-size: 10px;
+                        font-size: 16px;
                         font-weight: 700;
                         vertical-alignment: center;
                     }
@@ -73,7 +83,9 @@ export component Modal inherits Rectangle {
                         cross-axis-self-alignment: center;
                         label: "X";
                         clicked => {
-                            root.open = false;
+                            if root.open {
+                                root.open = false;
+                            }
                         }
                     }
                 }
@@ -101,12 +113,14 @@ export component Modal inherits Rectangle {
                 padding-right: 8px;
                 spacing: 6px;
 
-                if root.secondary-label != "" : PixelButton {
+                if root.secondary-label != "": PixelButton {
                     horizontal-stretch: 1;
                     height: 27px;
                     label: root.secondary-label;
                     clicked => {
-                        root.secondary-clicked();
+                        if root.open {
+                            root.secondary-clicked();
+                        }
                     }
                 }
 
@@ -116,7 +130,9 @@ export component Modal inherits Rectangle {
                     label: root.primary-label;
                     primary: true;
                     clicked => {
-                        root.primary-clicked();
+                        if root.open {
+                            root.primary-clicked();
+                        }
                     }
                 }
             }

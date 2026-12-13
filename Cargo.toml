@@ -1,10 +1,11 @@
 [package]
 name = "salubris-rust-slint"
 version = "0.1.0"
-edition = "2026"
+edition = "2024"
 
 [dependencies]
-rusqlite = "0.43.0"
+rusqlite = { version = "0.43.0", features = ["bundled"] }
+chrono = { version = "0.4", default-features = false, features = ["clock"] }
 slint = { version = "1.19.1", features = ["backend-android-activity-06"] }
 
 [build-dependencies]
@@ -15,18 +16,21 @@ codegen-units = 1
 lto = true
 
 [lib]
-crate-type = ["cdylib"]
+crate-type = ["cdylib", "rlib"]
 
 [package.metadata.android]
 package = "com.salubris.app"
 build_targets = ["aarch64-linux-android"]
+
+[package.metadata.android.application]
+label = "Salubris"
 
 [[package.metadata.android.application.activity]]
 name = "android.app.NativeActivity"
 
 [[package.metadata.android.application.activity.meta_data]]
 name = "android.app.lib_name"
-value = "slint_rust_template"
+value = "salubris_rust_slint"
 
 [[package.metadata.android.application.activity.intent_filter]]
 actions = ["android.intent.action.MAIN"]
