@@ -1,24 +1,23 @@
-import {Router} from "./Router.slint";
-import {Footer} from "./Components/Footer.slint";
-import {Theme} from "./Theme.slint";
-import { VerticalBox } from "std-widgets.slint";
+import { Router } from "./Router.slint";
+import { Footer } from "./Components/Footer.slint";
+import { Theme } from "./Theme.slint";
 
 export component AppWindow inherits Window {
     background: Theme.background;
+    in property <length> safe-top: 40px;
+    in property <length> safe-bottom: 40px;
 
-    VerticalBox {
-        padding: 8px;
-        spacing: 0px;
+    VerticalLayout {
+        padding: 10px;
+        padding-top: safe-top;
+        padding-bottom: safe-bottom;
 
-        router := Router {
+        Router {
             vertical-stretch: 1;
         }
 
         Footer {
-            selected-index: router.current-page;
-            navigate(page) => {
-                router.current-page = page;
-            }
+            height: 20px;
         }
     }
 }
